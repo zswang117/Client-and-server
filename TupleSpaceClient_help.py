@@ -41,7 +41,46 @@ def main():
             # X is "R" for READ and "G" for GET.
             # Hint: for READ/GET, size = 6 + len(key). For PUT, size = 7 + len(key) + len(value).
             # Reject lines with invalid format or key+" "+value > 970 chars.
+                        if cmd == "READ":
+                if len(parts) < 2:
+                    print(f"Error: Invalid READ format in line: {line}")
+                    continue
+                key = parts[1]
+                if len(key) > 999:
+                    print(f"Error: Key too long in line: {line}")
+                    continue
+                size = 6 + len(key)  # "NNN R " + key
+                message = f"{size:03d} R {key}"
 
+            elif cmd == "GET":
+                if len(parts) < 2:
+                    print(f"Error: Invalid GET format in line: {line}")
+                    continue
+                key = parts[1]
+                if len(key) > 999:
+                    print(f"Error: Key too long in line: {line}")
+                    continue
+                size = 6 + len(key)  # "NNN G " + key
+                message = f"{size:03d} G {key}"
+
+            elif cmd == "PUT":
+                if len(parts) < 3:
+                    print(f"Error: Invalid PUT format in line: {line}")
+                    continue
+                key = parts[1]
+                value = parts[2]
+                if len(key) > 999 or len(value) > 999:
+                    print(f"Error: Key or value too long in line: {line}")
+                    continue
+                if len(key + " " + value) > 970:
+                    print(f"Error: Combined key-value too long in line: {line}")
+                    continue
+                size = 7 + len(key) + len(value)  # "NNN P " + key + " " + value
+                message = f"{size:03d} P {key} {value}"
+
+            else:
+                print(f"Error: Unknown command in line: {line}")
+                continue
 
             # TASK 3: Send the message to the server, then receive the response.
             # - Send:    sock.sendall(message.encode())
