@@ -95,7 +95,14 @@ def main():
                 response_header += chunk
 
             response_size = int(response_header.decode())
-
+            response_body = b""
+            remaining = response_size - 3
+            while len(response_body) < remaining:
+                chunk = sock.recv(remaining - len(response_body))
+                if not chunk:
+                    raise socket.error("Connection closed by server")
+                response_body += chunk
+            response_buffer = response_header + response_body    
             response = response_buffer.decode().strip()
             print(f"{line}: {response}")
 
