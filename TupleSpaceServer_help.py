@@ -152,6 +152,15 @@ def handle_request(message):
             # Validate: len(value) <= 999 and len(key + " " + value) <= 970.
             # Return "OK (<key>, <value>) added" or "ERR <key> already exists".
             increment_stat("put_count")
+            if len(value) > 999:
+                return "ERR Value too long"
+            if len(key + " " + value) > 970:
+                return "ERR Combined key-value too long"
+            if key in tuple_space:
+                return f"ERR {key} already exists"
+            else:
+                tuple_space[key] = value
+                return f"OK ({key}, {value}) added"
 
 
         else:
